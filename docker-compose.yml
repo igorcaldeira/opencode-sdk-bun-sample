@@ -1,0 +1,39 @@
+version: "3.8"
+
+services:
+  opencode-server:
+    build:
+      context: .
+      dockerfile: Dockerfile.opencode
+    container_name: opencode-server
+    ports:
+      - "4096:4096"
+    networks:
+      - opencode-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:4096"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  app:
+    build: .
+    container_name: opencode-app
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./index.ts:/app/index.ts
+      - ./endpoints:/app/endpoints
+      - ./utils:/app/utils
+      - ./tsconfig.json:/app/tsconfig.json
+    depends_on:
+      opencode-server:
+        condition: service_healthy
+    environment:
+      - OPENCODE_URL=http://opencode-server:4096
+    networks:
+      - opencode-network
+
+networks:
+  opencode-network:
+    driver: bridge

@@ -1,0 +1,15 @@
+{
+  "name": "opencode-sdk-bun-sample",
+  "module": "index.ts",
+  "type": "module",
+  "private": true,
+  "devDependencies": {
+    "@types/bun": "latest"
+  },
+  "peerDependencies": {
+    "typescript": "^5"
+  },
+  "dependencies": {
+    "@opencode-ai/sdk": "^1.1.51"
+  }
+}

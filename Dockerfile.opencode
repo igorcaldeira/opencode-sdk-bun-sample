@@ -1,0 +1,16 @@
+FROM oven/bun:1-alpine
+
+# Install curl for healthcheck
+RUN apk add --no-cache curl
+
+# Install opencode-ai globally
+RUN bun install -g opencode-ai
+
+# Add bun global binaries to PATH
+ENV PATH="/root/.bun/bin:$PATH"
+
+# Expose the port
+EXPOSE 4096
+
+# Run opencode as a server, binding to all interfaces
+CMD ["opencode", "serve", "--hostname", "0.0.0.0"]

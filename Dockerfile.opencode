@@ -9,6 +9,10 @@ RUN bun install -g opencode-ai
 # Add bun global binaries to PATH
 ENV PATH="/root/.bun/bin:$PATH"
 
+# Create config directory and copy configuration
+RUN mkdir -p /root/.config/opencode
+COPY opencode.json /root/.config/opencode/opencode.json
+
 # Expose the port
 EXPOSE 4096
 

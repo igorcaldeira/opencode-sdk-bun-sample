@@ -51,6 +51,11 @@ export async function askHandler(
       },
     });
 
+    console.log(
+      "Prompt response:",
+      JSON.stringify(promptResponse.data, null, 2),
+    );
+
     const messages = promptResponse.data?.parts || [];
     const answer =
       messages
@@ -64,6 +69,8 @@ export async function askHandler(
       agent: agentName,
       sessionId,
       timestamp: new Date().toISOString(),
+      model: promptResponse.data?.info.modelID,
+      debug: promptResponse.data,
     });
   } catch (error) {
     console.error("Error processing question:", error);

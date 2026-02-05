@@ -6,9 +6,6 @@ RUN apk add --no-cache curl
 # Install opencode-ai globally
 RUN bun install -g opencode-ai
 
-# Add bun global binaries to PATH
-ENV PATH="/root/.bun/bin:$PATH"
-
 # Create config directory and copy configuration
 RUN mkdir -p /root/.config/opencode
 COPY opencode.json /root/.config/opencode/opencode.json
@@ -16,5 +13,21 @@ COPY opencode.json /root/.config/opencode/opencode.json
 # Expose the port
 EXPOSE 4096
 
+# Create entrypoint script to find the correct binary for the platform
+RUN printf '#!/bin/sh\n\
+GLOBAL_MODULES="/root/.bun/install/global/node_modules"\n\
+\n\
+# Try musl variant first (Alpine), then baseline, then regular\n\
+for variant in "opencode-linux-x64-musl" "opencode-linux-x64-baseline-musl" "opencode-linux-x64-baseline" "opencode-linux-x64"; do\n\
+  BINARY="${GLOBAL_MODULES}/${variant}/bin/opencode"\n\
+  if [ -f "$BINARY" ]; then\n\
+    exec "$BINARY" "$@"\n\
+  fi\n\
+done\n\
+\n\
+echo "Error: Could not find opencode binary"\n\
+exit 1\n' > /usr/local/bin/opencode-entrypoint.sh && \
+    chmod +x /usr/local/bin/opencode-entrypoint.sh
+
 # Run opencode as a server, binding to all interfaces
-CMD ["opencode", "serve", "--hostname", "0.0.0.0"]
+CMD ["/usr/local/bin/opencode-entrypoint.sh", "serve", "--hostname", "0.0.0.0"]

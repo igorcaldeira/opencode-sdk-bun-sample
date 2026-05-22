@@ -1,4 +1,4 @@
-# opencode-sdk-bun-sample
+# opencode sdk with bun api
 
 To install dependencies:
 
